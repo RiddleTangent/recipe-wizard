@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食谱魔法师 - Recipe Wizard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .ingredient-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .ingredients-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ingredient-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ingredient-tag .remove {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 0;
+        }
+
+        .recipe-card {
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .recipe-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .recipe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .recipe-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .match-badge {
+            background: #4caf50;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .recipe-ingredients {
+            margin-bottom: 15px;
+        }
+
+        .recipe-ingredients h4 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .recipe-ingredients ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .recipe-ingredients li {
+            background: #f5f5f5;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .recipe-ingredients li.missing {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .instructions {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .instructions h4 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .random-btn {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .ingredient-input {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧙‍♂️ 食谱魔法师</h1>
+            <p class="subtitle">输入你有的食材，我来帮你找食谱！</p>
+        </header>
+
+        <div class="card">
+            <div class="input-section">
+                <label for="ingredient">添加食材：</label>
+                <div class="ingredient-input">
+                    <input type="text" id="ingredient" placeholder="例如：番茄、鸡蛋、土豆..." onkeypress="handleKeyPress(event)">
+                    <button class="btn-primary" onclick="addIngredient()">添加</button>
+                </div>
+            </div>
+
+            <div id="ingredients-list" class="ingredients-list"></div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="findRecipes()">🔍 查找食谱</button>
+                <button class="btn-secondary" onclick="clearIngredients()">🗑️ 清空</button>
+            </div>
+
+            <div class="random-btn">
+                <button class="btn-secondary" onclick="getRandomRecipe()">🎲 随机推荐一个食谱</button>
+            </div>
+        </div>
+
+        <div id="results" class="card" style="display: none;">
+            <h2 style="margin-bottom: 20px; color: #333;">📋 找到的食谱</h2>
+            <div id="recipes-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let ingredients = [];
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addIngredient();
+            }
+        }
+
+        function addIngredient() {
+            const input = document.getElementById('ingredient');
+            const ingredient = input.value.trim();
+            
+            if (ingredient && !ingredients.includes(ingredient)) {
+                ingredients.push(ingredient);
+                renderIngredients();
+                input.value = '';
+            }
+        }
+
+        function removeIngredient(ingredient) {
+            ingredients = ingredients.filter(i => i !== ingredient);
+            renderIngredients();
+        }
+
+        function clearIngredients() {
+            ingredients = [];
+            renderIngredients();
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function renderIngredients() {
+            const list = document.getElementById('ingredients-list');
+            list.innerHTML = ingredients.map(ing => `
+                <div class="ingredient-tag">
+                    ${ing}
+                    <button class="remove" onclick="removeIngredient('${ing}')">×</button>
+                </div>
+            `).join('');
+        }
+
+        async function findRecipes() {
+            if (ingredients.length === 0) {
+                alert('请先添加至少一种食材！');
+                return;
+            }
+
+            const response = await fetch('/api/find-recipes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ingredients })
+            });
+
+            const data = await response.json();
+            renderRecipes(data.recipes);
+        }
+
+        async function getRandomRecipe() {
+            const response = await fetch('/api/random-recipe');
+            const recipe = await response.json();
+            renderRecipes([{ ...recipe, match_ratio: 1, missing_ingredients: [] }]);
+        }
+
+        function renderRecipes(recipes) {
+            const resultsDiv = document.getElementById('results');
+            const recipesList = document.getElementById('recipes-list');
+
+            if (recipes.length === 0) {
+                recipesList.innerHTML = `
+                    <div class="no-results">
+                        <h3>😕 没有找到合适的食谱</h3>
+                        <p>试试添加更多食材吧！</p>
+                    </div>
+                `;
+            } else {
+                recipesList.innerHTML = recipes.map(recipe => `
+                    <div class="recipe-card">
+                        <div class="recipe-header">
+                            <div class="recipe-name">${recipe.name}</div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                ${recipe.match_ratio < 1 ? `<span class="match-badge">匹配度 ${Math.round(recipe.match_ratio * 100)}%</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="recipe-meta">
+                            <span>⏱️ ${recipe.time}</span>
+                            <span>📊 ${recipe.difficulty}</span>
+                        </div>
+                        <div class="recipe-ingredients">
+                            <h4>🥗 食材：</h4>
+                            <ul>
+                                ${recipe.ingredients.map(ing => `
+                                    <li class="${recipe.missing_ingredients.includes(ing.toLowerCase()) ? 'missing' : ''}">
+                                        ${ing}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        <div class="instructions">
+                            <h4>👨‍🍳 步骤：</h4>
+                            <ol>
+                                ${recipe.instructions.map(step => `<li>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            resultsDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
